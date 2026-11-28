@@ -1,0 +1,9 @@
+[package]
+name = "nexora"
+version = "0.1.0"
+edition = "2024"
+description = "An open-source cloud storage and distributed infrastructure platform built with Rust."
+license = "Apache-2.0"
+readme = "README.md"
+
+[dependencies]
