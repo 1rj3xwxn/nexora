@@ -1,152 +1,202 @@
-# Nexora — Development Roadmap
+# Nexora — Solana-Inspired Development Roadmap
 
-This roadmap describes an incremental path toward an experimental public blockchain implemented in Rust. Milestones are accepted through tests and reproducible demonstrations, not by calendar dates.
+## Purpose
 
-The project has three parallel intentions: technical research, an open-source project that other developers can join, and the possibility of future products. None of these implies that a token or a profitable network will exist.
+Nexora's long-term target is a public blockchain inspired by Solana's architecture and programming model. This roadmap does not attempt to clone Solana in one attempt. It divides that architecture into progressively more complex, runnable learning milestones.
 
-## Guiding principles
+**At every stage, implement the simplest useful version of the Solana subsystem relevant to that stage.** Only add the next layer after the current one is understood, tested, and accepted. The implementation may differ from Solana internally; compatibility is not an objective unless explicitly stated.
 
-1. Deliver a small, runnable result at every stage.
-2. Understand and test each layer before adding the next.
-3. Keep consensus, execution, blockchain data structures, storage, and networking as separate concerns.
-4. Specify deterministic encoding and validation rules before nodes need to interoperate.
-5. Use established cryptographic libraries and review security-sensitive code carefully.
-6. Do not describe a learning prototype as production-ready.
-7. Keep the initial scope small; do not create empty modules for hypothetical future features.
+Milestones are accepted through tests and reproducible demonstrations, not calendar dates. The project has three intentions: technical research, open-source collaboration, and possible future product opportunities. None implies a token, a profitable network, or production readiness.
 
-## Phase 0 — Repository foundation
+## Rules for every phase
 
-**Goal:** establish a clear project identity and a repeatable Rust development workflow.
+1. Identify the Solana concept being studied and explain what problem it solves.
+2. Define a deliberately reduced Nexora version that matches the current learning level.
+3. Specify data structures, interfaces, invariants, failure cases, and acceptance tests before expanding scope.
+4. Build a runnable result; do not add empty modules for distant features.
+5. Keep the implementation deterministic where consensus-critical behavior is involved.
+6. Record what is simplified, what is omitted, and what would be required to move closer to the reference design.
+7. Do not optimize for throughput before correctness, reproducibility, and failure handling are established.
+8. Re-check current Solana documentation when reaching a subsystem. Historical architecture descriptions are not automatically current protocol requirements.
 
-- [x] Reposition repository from distributed storage to blockchain research and development.
-- [x] Document project goals, architecture direction, and staged roadmap.
-- [x] Preserve the existing license and CI workflow.
-- [ ] Run formatting, tests, and Clippy locally and confirm CI is green.
-- [ ] Agree on the first protocol data model before implementing it.
+## Phase 0 — Project foundation
 
-**Acceptance:** a clean checkout builds on stable Rust and the project scope is clear to a new contributor.
+**Solana reference:** understand the broad responsibilities of a validator and the major parts of the Solana architecture.
 
-## Phase 1 — Minimal local blockchain
+- [x] Establish Nexora as a Rust public-blockchain research project.
+- [x] Set Solana as the long-term architectural reference.
+- [x] Document the staged simplification rule.
+- [ ] Confirm stable Rust toolchain, formatting, tests, Clippy, and CI.
+- [ ] Create a short glossary of Solana concepts as they become relevant.
 
-**Goal:** build a blockchain that runs in one process, with no network, wallet, token, or consensus mechanism.
+**Acceptance:** a new contributor can explain the project's target, current scope, and why the implementation is intentionally much smaller than Solana.
 
-Planned concepts and tasks:
+## Phase 1 — Minimal local ledger
 
-- [ ] Define foundational types: BlockHeader, Block, Transaction (initially only a simple data payload), and Blockchain.
-- [ ] Define a deterministic byte encoding for block-header hashing. Do not hash arbitrary JSON output.
-- [ ] Implement block hashing using a documented cryptographic hash.
-- [ ] Create and validate a genesis block.
-- [ ] Append blocks with correct height and previous-block hash.
-- [ ] Recompute hashes during validation; never trust a stored hash field by itself.
-- [ ] Reject altered block data, broken links, invalid heights, and invalid hashes.
-- [ ] Add a small CLI to create, list, inspect, and verify the local chain.
-- [ ] Add unit and integration tests for valid and invalid chains.
+**Solana reference:** ledger basics — slots/blocks, block hashes, previous-block linkage, and transaction containers.
 
-**Acceptance:** a developer can create a local chain, append blocks, inspect it, and run a verifier that detects tampering and broken links.
+**Nexora simplification:** one process, one in-memory chain, no accounts, signatures, network, validator set, or consensus yet.
 
-**Explicitly not included:** P2P networking, multi-node operation, consensus, real asset transfers, wallets, smart contracts, mining, tokenomics, or a web interface.
+- [ ] Define minimal BlockHeader, Block, Transaction (initially opaque payload), and Blockchain types.
+- [ ] Use a simple monotonically increasing height/slot-like index.
+- [ ] Define deterministic header encoding; do not hash arbitrary JSON serialization.
+- [ ] Calculate and verify block hashes using a documented cryptographic hash.
+- [ ] Create a genesis block and append subsequent blocks.
+- [ ] Validate height sequence, previous hash, and recomputed block hash.
+- [ ] Reject modified data, broken links, invalid heights, and invalid hashes.
+- [ ] Provide a minimal way to create, list, inspect, and verify a local chain (CLI may follow core tests).
 
-## Phase 2 — Real transactions and account model
+**Acceptance:** a developer can create a local ledger, append several blocks, inspect them, and detect tampering or broken links.
 
-**Goal:** replace placeholder transaction payloads with authenticated, validated transactions.
+**Not included:** Solana's full slot/entry model, account model, signed transactions, runtime, networking, consensus, token economics, or smart contracts.
 
-- [ ] Define account identifiers and transaction fields.
-- [ ] Add Ed25519 key generation and transaction signatures using a maintained Rust cryptography library.
-- [ ] Define a canonical transaction signing payload and version it.
-- [ ] Validate signatures, nonces, and basic transaction constraints.
-- [ ] Introduce a minimal state model and deterministic state transitions.
-- [ ] Test invalid signatures, replay attempts, duplicate transactions, and state-transition edge cases.
+## Phase 2 — Solana-style accounts and signed transactions (simplified)
 
-**Acceptance:** transactions are signed, independently verifiable, and produce deterministic state changes.
+**Solana reference:** accounts, transaction messages, signatures, recent blockhash, and instructions.
 
-## Phase 3 — Multiple local nodes over TCP
+**Nexora simplification:** one local process and a tiny account set. No fees, rent, address lookup tables, durable nonces, versioned message formats, or parallel execution.
 
-**Goal:** understand node communication before adopting a full P2P stack.
+- [ ] Define an account identifier and a minimal account record (owner, data/balance fields only as required by the first use case).
+- [ ] Define a minimal transaction message with signer, recent ledger hash/nonce, and one simple operation.
+- [ ] Add Ed25519 signing and verification using a maintained library.
+- [ ] Introduce an instruction representation only when the simple transaction flow is clear.
+- [ ] Validate signatures, message structure, signer authorization, and replay protection.
+- [ ] Add deterministic tests and fixed signing test vectors.
 
-- [ ] Define node identity and a versioned message envelope.
-- [ ] Implement a small Tokio-based TCP transport for local experiments.
-- [ ] Exchange basic status and block announcements.
-- [ ] Validate all received data before accepting it.
-- [ ] Test disconnects, malformed messages, duplicate messages, and reconnects.
+**Acceptance:** valid signed transactions can be independently verified; malformed, unauthorized, altered, and replayed transactions are rejected.
 
-**Acceptance:** multiple local processes can communicate and exchange validated chain data. This is a learning transport, not yet an open P2P network.
+## Phase 3 — Single-node transaction pipeline and runtime
 
-## Phase 4 — P2P networking with rust-libp2p
+**Solana reference:** transaction processing pipeline, account loading, instruction execution, and commit/rollback.
 
-**Goal:** replace experimental peer connectivity with a modular P2P networking layer.
+**Nexora simplification:** sequential execution in one process, one minimal native operation (for example, transfer), and an in-memory account store. No SVM/BPF VM or parallel scheduler.
 
-- [ ] Integrate rust-libp2p behind a Nexora network interface.
-- [ ] Add peer identity and protocol identification.
-- [ ] Implement peer discovery appropriate to the test environment.
-- [ ] Introduce authenticated request/response and gossip-based announcements.
-- [ ] Investigate NAT traversal and relay behavior.
-- [ ] Add connection limits, message size limits, timeouts, and peer scoring where justified.
+- [ ] Implement explicit stages: decode → sanitize → verify signatures → load accounts → validate operation → execute → commit or rollback.
+- [ ] Define deterministic state-transition rules.
+- [ ] Implement a minimal native system operation against accounts.
+- [ ] Ensure failed transactions do not partially apply state changes.
+- [ ] Define duplicate-transaction handling and basic execution errors.
+- [ ] Test insufficient balance, invalid authorization, duplicate/replayed transactions, malformed instructions, and rollback.
 
-**Acceptance:** independently launched nodes can discover/connect to peers and exchange protocol messages under documented test conditions.
+**Acceptance:** the same ordered input produces the same state; valid transactions update accounts; invalid transactions leave state unchanged.
 
-## Phase 5 — Chain synchronization and durable storage
+## Phase 4 — Validator process and controlled leader experiment
 
-**Goal:** make nodes recover and converge on validated chain data.
+**Solana reference:** validator responsibilities, slots, leader schedule, and block production.
 
-- [ ] Define block and chain synchronization protocols.
-- [ ] Handle out-of-order, duplicate, missing, and invalid blocks.
-- [ ] Add durable storage behind a narrow storage interface.
-- [ ] Recover chain state after process restart.
-- [ ] Test slow peers, interrupted synchronization, corrupted local data, and storage failures.
+**Nexora simplification:** run multiple local validator processes in a controlled environment. Use a simple deterministic round-robin leader schedule for learning only. This is not an open-network Sybil-resistant consensus protocol.
 
-**Acceptance:** a restarted node can recover its local state and synchronize validated blocks from peers.
+- [ ] Separate node process startup from the local ledger library.
+- [ ] Define validator identity and basic node configuration.
+- [ ] Represent slots and the expected block producer.
+- [ ] Implement a deterministic test leader schedule.
+- [ ] Let the designated local leader assemble a candidate block from valid transactions.
+- [ ] Let other nodes independently validate the candidate.
+- [ ] Test missing leaders, invalid proposals, process restarts, and duplicate proposals.
 
-## Phase 6 — Consensus and open-network assumptions
+**Acceptance:** multiple local processes can identify the expected producer and independently validate proposed blocks under controlled test assumptions.
 
-**Goal:** move from data exchange to a defined agreement protocol.
+## Phase 5 — Networking: messages, peer connectivity, and transaction forwarding
 
-- [ ] Document the threat model and validator/participant assumptions.
-- [ ] Study Sybil resistance, validator admission, equivocation, finality, and network partitions.
-- [ ] Build a small, clearly labeled consensus prototype for controlled test networks.
-- [ ] Test conflicting blocks, faulty participants, delayed messages, and restarts.
-- [ ] Evaluate the limits of the prototype before considering an open validator set.
+**Solana reference:** validator networking, peer discovery/gossip, transaction ingress and forwarding (study the current implementation rather than assuming old transport details).
 
-**Acceptance:** the consensus rules and their safety/liveness assumptions are documented and tested in a controlled multi-node environment.
+**Nexora simplification:** start with the user's current networking level: basic TCP client/server, then Tokio concurrency, framing, and connection lifecycle. Only then add P2P abstractions.
 
-A simple authority-based prototype may be useful for learning, but it is not by itself a production solution for an open public chain.
+- [ ] Define a versioned, length-delimited message envelope with size limits.
+- [ ] Build a small Tokio TCP transport for local experiments.
+- [ ] Handle multiple connections, timeouts, malformed frames, disconnects, and reconnects.
+- [ ] Exchange node status and submit signed transactions to a validator.
+- [ ] Forward transactions toward the designated leader using a simple explicit rule.
+- [ ] After the TCP learning implementation is understood, evaluate rust-libp2p for peer identity, discovery, request-response, and gossip.
+- [ ] Document how this differs from Solana's actual networking and transaction forwarding.
 
-## Phase 7 — Execution, state, and developer interfaces
+**Acceptance:** multiple local validator processes can exchange bounded, validated messages and deliver a transaction to the intended local leader under repeatable tests.
 
-- [ ] Stabilize deterministic transaction execution and state transitions.
-- [ ] Define state storage and state-root commitments.
-- [ ] Add a versioned RPC interface.
-- [ ] Provide a basic CLI and developer documentation.
-- [ ] Add reproducible local multi-node test scenarios.
+## Phase 6 — Block propagation and ledger synchronization
 
-**Acceptance:** developers can submit transactions to a local test network and query resulting chain/state data through documented interfaces.
+**Solana reference:** block/ledger data propagation, shreds or equivalent data units, repair, and validator catch-up.
 
-## Phase 8 — Security, performance, and public testnet evaluation
+**Nexora simplification:** first send complete blocks between a few local nodes; do not implement Turbine, erasure coding, or optimized shred repair at the outset.
 
-- [ ] Threat-model networking, consensus, cryptography, storage, and API boundaries.
-- [ ] Add fuzzing, property tests, and adversarial multi-node tests.
-- [ ] Benchmark validation, propagation, synchronization, and storage.
-- [ ] Define upgrade and protocol compatibility procedures.
-- [ ] Publish operational guidance and known limitations.
-- [ ] Run a public testnet only after the security and recovery baseline is credible.
+- [ ] Define block announcement and block request/response messages.
+- [ ] Validate blocks before appending them.
+- [ ] Handle duplicate, missing, out-of-order, and invalid blocks.
+- [ ] Add a simple synchronization procedure from a peer.
+- [ ] Test interrupted transfers, slow peers, conflicting histories, and restart recovery.
+- [ ] Study Solana's block dissemination design and identify which bottlenecks more advanced propagation solves.
 
-**Acceptance:** limitations, attack assumptions, test results, and operational requirements are published. A testnet is still not a production guarantee.
+**Acceptance:** a restarted or lagging local node can retrieve and validate missing blocks from another node in a controlled test network.
+
+## Phase 7 — Consensus and finality
+
+**Solana reference:** validator voting, leader/fork handling, stake assumptions, safety, liveness, and finality. Study the Solana consensus protocol current at the time this phase begins.
+
+- [ ] Write a threat model before selecting an algorithm.
+- [ ] Define validator membership and the assumptions under which nodes may agree.
+- [ ] Prototype a small voting/finality protocol for a controlled validator set.
+- [ ] Handle conflicting proposals, equivocation, delayed messages, partitions, and restarts.
+- [ ] Document safety and liveness assumptions and test them under adversarial schedules.
+- [ ] Compare the prototype with the then-current Solana design; do not assume historical Proof of History or Tower BFT is necessarily the current target.
+- [ ] Do not call a round-robin leader schedule or authority-based demo an open public-chain consensus solution.
+
+**Acceptance:** the prototype has explicit membership, fault, safety, and liveness assumptions and passes reproducible multi-node tests. This is not a production consensus claim.
+
+## Phase 8 — More Solana-like execution and performance architecture
+
+**Solana reference:** richer transaction/instruction format, program execution, compute budgets, account access rules, parallel execution, and transaction processing pipeline.
+
+**Nexora simplification:** improve the sequential runtime first; add a small program interface before considering a VM; introduce parallelism only after read/write conflicts are modeled.
+
+- [ ] Generalize the minimal native operation into a program/instruction interface.
+- [ ] Define account access declarations and deterministic execution semantics.
+- [ ] Add transaction resource limits and a basic compute budget.
+- [ ] Explore safe parallel scheduling for transactions with non-conflicting account access.
+- [ ] Evaluate a VM only after program interfaces and state-transition rules are stable.
+- [ ] Benchmark and compare sequential versus parallel execution.
+- [ ] Add fuzzing and adversarial runtime tests.
+
+**Acceptance:** the runtime has documented execution semantics, bounded resource use, deterministic results, and tests for conflicting account access.
+
+## Phase 9 — Durable ledger/accounts, RPC, and developer experience
+
+**Solana reference:** ledger storage, account database, validator RPC, and client-facing transaction submission/query interfaces.
+
+- [ ] Add durable block and account-state storage behind narrow interfaces.
+- [ ] Recover a node after process restart and verify consistency.
+- [ ] Define versioned RPC methods for transaction submission and querying blocks/accounts/status.
+- [ ] Add a CLI and minimal developer client.
+- [ ] Test storage corruption, interrupted writes, API limits, and synchronization recovery.
+- [ ] Document operational requirements and protocol compatibility.
+
+**Acceptance:** developers can submit transactions and query a local multi-node network through documented interfaces, and nodes recover their ledger/state after restart.
+
+## Phase 10 — Security, performance, and public testnet evaluation
+
+- [ ] Threat-model cryptography, runtime, networking, consensus, storage, and RPC.
+- [ ] Add property tests, fuzzing, adversarial network simulations, and multi-node fault tests.
+- [ ] Benchmark transaction validation, execution, propagation, synchronization, and storage.
+- [ ] Define protocol upgrade and backward-compatibility procedures.
+- [ ] Publish known limitations, attack assumptions, and operational guidance.
+- [ ] Consider a public testnet only after independent review and credible recovery/security baselines.
+
+**Acceptance:** results and limitations are public and reproducible. A testnet is not a production security guarantee.
 
 ## Immediate next tasks
 
-1. Confirm the Rust toolchain and CI checks.
-2. Design the minimal block and header types.
-3. Specify deterministic header encoding and hash input.
-4. Implement genesis creation and block validation.
-5. Add tests for tampering, broken links, and invalid heights.
-6. Add a minimal CLI only after the core library behavior is tested.
+The current starting point is the user's Rust networking level represented by the Rust-Network examples: basic TCP client/server, multithreaded connections, introductory Tokio TCP, Axum, and WebSocket. These examples show exposure to the topics, not automatic mastery of framing, task coordination, peer discovery, or distributed failure handling.
 
-## Deliberately out of scope for the first phase
+The first Nexora task remains deliberately smaller than Solana:
 
-- Token issuance, tokenomics, staking rewards, or fundraising.
-- Smart contracts or a virtual machine.
-- P2P networking and distributed consensus.
-- High-throughput optimization and sharding.
-- Bridges, wallets, explorers, and a browser UI.
-- Production security claims.
+1. Understand the relationship between BlockHeader, Block, Transaction, and Blockchain.
+2. Define the minimal Rust types and deterministic block-header encoding.
+3. Implement genesis creation and append/validation.
+4. Test tampering, broken links, and invalid heights.
+5. Accept Phase 1 before adding accounts or signatures.
 
-These may become future research topics, but they must not distract from a correct and testable local blockchain.
+Networking practice can continue separately in small exercises. Do not require completing an entire networking curriculum before beginning the local ledger.
+
+## Explicitly deferred
+
+Until the relevant phase, do not add Solana's complete transaction format, full AccountsDB, SVM/BPF, GPU signature verification, QUIC production stack, Gossip protocol, Turbine/shreds, erasure coding, production leader scheduling, stake economics, production consensus, tokenomics, bridges, wallets, explorers, or performance optimizations.
+
+The purpose of deferral is not to exclude these ideas permanently. It is to introduce each only when the current implementation and learning progress can support it.
