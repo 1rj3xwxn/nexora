@@ -1,12 +1,13 @@
 fn main() {
-    println!("Nexora — distributed storage, built with Rust.");
+    println!("Nexora — an open-source Rust blockchain project.");
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
-    fn hello_world_message_is_stable() {
-        let message = "Nexora — distributed storage, built with Rust.";
+    fn startup_message_identifies_the_project() {
+        let message = "Nexora — an open-source Rust blockchain project.";
         assert!(message.starts_with("Nexora"));
+        assert!(message.contains("blockchain"));
     }
 }
