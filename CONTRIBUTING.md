@@ -1,8 +1,12 @@
 # Contributing to Nexora
 
-Nexora is an experimental Rust public-blockchain project using Solana as a long-term architectural reference. It is not a Solana fork and does not currently claim protocol compatibility.
+Nexora is an experimental Rust public-blockchain project. Agave ([anza-xyz/agave](https://github.com/anza-xyz/agave)) is its primary long-term implementation and architecture reference; Solana provides the protocol context. Nexora is not an Agave/Solana fork and does not claim protocol compatibility.
 
 Contributions should help implement the current roadmap milestone rather than prematurely adding advanced subsystems.
+
+## Agave-guided development rule
+
+For each change, identify the corresponding current Agave subsystem and explain its responsibility. Then define the smallest Rust implementation that fits Nexora's current milestone, implement it with tests, and document what is intentionally simplified or omitted compared with Agave. Check current source paths and official documentation when starting the work; do not rely on historical assumptions or copy Agave-scale complexity into early milestones.
 
 ## Before starting
 
