@@ -14,9 +14,15 @@ The project has three goals:
 
 > **Status:** early implementation scaffold. Nexora is not a Solana fork, does not implement Solana compatibility, is not a production blockchain, and has no public testnet. Do not use it to secure real assets.
 
-## Solana as the long-term reference
+## Agave as the long-term implementation target
 
-Solana is the architectural reference, not a requirement to copy every implementation detail or historical design. We will study the relevant Solana concepts when their corresponding Nexora milestone begins.
+**Agave** ([anza-xyz/agave](https://github.com/anza-xyz/agave)) is Nexora's primary long-term source-code and architecture reference. Agave is the Solana validator client implementation. Nexora aims to progressively build a simplified Rust validator client whose major responsibilities and subsystem boundaries move closer to Agave as the project matures.
+
+This is a learning and implementation target, not a plan to fork, copy, or immediately reproduce Agave. Nexora will define its own protocol and will not claim Solana compatibility. At each milestone, study the corresponding Agave subsystem, identify its purpose and boundaries, then implement only a smaller version appropriate to the current stage.
+
+When a milestone is reached, consult the then-current Agave source and official Solana documentation. Verify current module names and designs instead of relying on remembered or historical architecture. Do not assume that every historical Solana mechanism must be reproduced.
+
+Solana remains the protocol and ecosystem context; Agave is the primary implementation reference.
 
 | Solana concept | Nexora's staged learning implementation |
 |---|---|
