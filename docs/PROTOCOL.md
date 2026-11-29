@@ -4,9 +4,9 @@ This document records constraints for Nexora's future protocol. It is not a fina
 
 ## Relationship to Solana
 
-Solana is the architectural reference for the concepts Nexora intends to study: ledger ordering, accounts, signed transaction messages, instructions, deterministic execution, validator networking, block propagation, and consensus.
+Agave ([anza-xyz/agave](https://github.com/anza-xyz/agave)) is the primary implementation and architecture reference for Nexora. Solana is the protocol and ecosystem context. Nexora studies Agave's current subsystem responsibilities and progressively implements deliberately simplified Rust versions of the relevant concepts: ledger ordering, accounts, signed transaction messages, instructions, deterministic execution, validator networking, block propagation, and consensus.
 
-Nexora will define its own protocol formats and rules. Solana's formats, limits, cryptographic domains, runtime semantics, and network protocols must not be copied partially and then described as compatible. Any future compatibility claim must identify the exact protocol surface and pass compatibility tests.
+Nexora will define its own protocol formats and rules. Studying or borrowing architectural ideas from Agave does not make Nexora compatible with Solana. Solana's formats, limits, cryptographic domains, runtime semantics, and network protocols must not be copied partially and then described as compatible. Any future compatibility claim must identify the exact protocol surface and pass compatibility tests.
 
 ## Staged protocol design
 
