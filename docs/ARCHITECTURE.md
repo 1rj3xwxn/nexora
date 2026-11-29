@@ -2,9 +2,9 @@
 
 ## Project scope
 
-Nexora is an experimental Rust public-blockchain project. Its long-term architectural reference is Solana: an account-oriented transaction and execution model running across validator nodes, with leader-based block production, network propagation, consensus, ledger storage, and client APIs.
+Nexora is an experimental Rust public-blockchain project. Its long-term implementation and architecture reference is **Agave** ([anza-xyz/agave](https://github.com/anza-xyz/agave)), the Solana validator client. Solana provides the protocol and ecosystem context. Nexora aims to progressively implement simplified versions of the major responsibilities represented in Agave: transaction processing, accounts and execution, ledger, validator operation, leader-based block production, networking, consensus, storage, and client APIs.
 
-Nexora is not a Solana fork and does not currently promise Solana protocol or client compatibility. The reference is used to guide what concepts to study and what capabilities to build over time. Every Solana subsystem must first be reduced to a small implementation that fits the current development stage.
+Nexora is not a Solana fork and does not currently promise Solana protocol or client compatibility. Agave is studied as a real implementation, not copied as a codebase. At each milestone, inspect the then-current source, understand the subsystem's responsibility and boundaries, and reduce it to a small implementation that fits the current development stage. Nexora defines its own protocol and does not claim Solana compatibility.
 
 The current repository is a scaffold. The conceptual components below are not implemented merely because they appear in this document.
 
@@ -138,9 +138,17 @@ Do not introduce accounts, signatures, instructions, runtime, networking, valida
 
 This order is chosen for incremental learning and correctness. It is not intended to reproduce Solana's historical implementation sequence.
 
-## Solana design references
+## Agave implementation reference
 
-When each phase begins, consult current official Solana documentation and source for the corresponding topic. In particular:
+Agave is the primary source-code reference for Nexora. When a phase begins:
+
+1. Locate the corresponding subsystem in the current [Agave repository](https://github.com/anza-xyz/agave).
+2. Read enough surrounding code and documentation to understand its responsibility, inputs/outputs, invariants, and dependencies.
+3. Write down the simplified behavior Nexora needs now; do not transplant large abstractions or dependencies merely because Agave uses them.
+4. Implement and test the reduced behavior in Rust.
+5. Record the differences, omitted mechanisms, and future steps toward the reference.
+
+Verify current paths and designs directly; module names and architecture can change between Agave versions. Also consult current official Solana documentation for protocol context. In particular:
 - Transaction pipeline and transaction processing.
 - Accounts, transactions, instructions, and programs.
 - Validator operation, slots, leader scheduling, and consensus.
