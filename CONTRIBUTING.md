@@ -1,11 +1,15 @@
 # Contributing to Nexora
 
-Nexora is an experimental Rust public-blockchain research project. Contributions are welcome, especially focused improvements to documentation, tests, protocol clarity, and small independently reviewable changes.
+Nexora is an experimental Rust public-blockchain project using Solana as a long-term architectural reference. It is not a Solana fork and does not currently claim protocol compatibility.
+
+Contributions should help implement the current roadmap milestone rather than prematurely adding advanced subsystems.
 
 ## Before starting
 
-- Read README.md, docs/ARCHITECTURE.md, and docs/ROADMAP.md.
-- For protocol changes, explain the invariant or compatibility concern being addressed.
+- Read README.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, and docs/PROTOCOL.md.
+- Identify the Solana concept a change relates to and describe the deliberately simplified Nexora version.
+- Check the current milestone and its acceptance criteria.
+- For protocol changes, explain invariants, failure cases, and compatibility implications.
 - For larger changes, open an issue or discussion before investing in implementation.
 
 ## Development workflow
@@ -20,13 +24,15 @@ cargo clippy --all-targets -- -D warnings
 
 ## Contribution expectations
 
-- Keep pull requests focused and explain the problem, approach, and tests.
+- Keep pull requests focused and explain the problem, approach, tests, and milestone.
 - Add tests for behavior changes and regression fixes.
 - Do not introduce cryptographic algorithms of our own.
 - Do not treat data received from the network as trusted.
 - Avoid adding dependencies without explaining why they are needed.
-- Do not claim production readiness or security guarantees unsupported by evidence.
+- Prefer a small, understandable implementation over premature Solana-scale complexity.
+- Document what the implementation intentionally omits compared with the Solana concept being studied.
+- Do not claim Solana compatibility, production readiness, or security guarantees without evidence.
 
 ## Current scope
 
-The immediate milestone is a minimal local blockchain. Contributions that add networking, consensus, tokens, or smart contracts before the foundational chain is implemented are likely to be deferred.
+The immediate milestone is a minimal local ledger: block/header types, deterministic hashing, genesis creation, block append, and chain validation. Accounts, signed transactions, runtime, validator networking, consensus, smart contracts, and performance optimization belong to later milestones and should not be introduced early.
