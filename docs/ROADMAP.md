@@ -2,7 +2,9 @@
 
 ## Purpose
 
-Nexora's long-term target is a public blockchain inspired by Solana's architecture and programming model. This roadmap does not attempt to clone Solana in one attempt. It divides that architecture into progressively more complex, runnable learning milestones.
+Nexora's long-term target is a simplified Rust implementation of a Solana-style validator client, using **Agave** ([anza-xyz/agave](https://github.com/anza-xyz/agave)) as its primary source-code and architecture reference. Solana provides the protocol and ecosystem context; Agave is the implementation we study to understand real validator responsibilities and subsystem boundaries.
+
+This roadmap does not attempt to fork or reproduce Agave in one attempt. It divides the relevant architecture into progressively more complex, runnable learning milestones. Nexora defines its own protocol and does not claim Solana compatibility.
 
 **At every stage, implement the simplest useful version of the Solana subsystem relevant to that stage.** Only add the next layer after the current one is understood, tested, and accepted. The implementation may differ from Solana internally; compatibility is not an objective unless explicitly stated.
 
@@ -10,21 +12,24 @@ Milestones are accepted through tests and reproducible demonstrations, not calen
 
 ## Rules for every phase
 
-1. Identify the Solana concept being studied and explain what problem it solves.
-2. Define a deliberately reduced Nexora version that matches the current learning level.
-3. Specify data structures, interfaces, invariants, failure cases, and acceptance tests before expanding scope.
-4. Build a runnable result; do not add empty modules for distant features.
-5. Keep the implementation deterministic where consensus-critical behavior is involved.
-6. Record what is simplified, what is omitted, and what would be required to move closer to the reference design.
-7. Do not optimize for throughput before correctness, reproducibility, and failure handling are established.
-8. Re-check current Solana documentation when reaching a subsystem. Historical architecture descriptions are not automatically current protocol requirements.
+1. **Study Agave first:** identify the relevant current Agave subsystem, its responsibility, interfaces, and the problem it solves. Use the current source at [anza-xyz/agave](https://github.com/anza-xyz/agave) and current official Solana documentation; verify paths and designs when the phase begins.
+2. **Explain before implementing:** describe the Solana/Agave concept in your own words and why the subsystem exists.
+3. **Simplify to the current level:** define the smallest useful Nexora version that matches the current learning progress. Do not copy Agave-scale complexity.
+4. **Design before coding:** specify data structures, interfaces, invariants, failure cases, and acceptance tests.
+5. **Implement in Rust:** keep the result runnable and focused. Do not add empty crates or speculative modules for distant phases.
+6. **Test and accept:** add unit/integration tests and a reproducible demonstration. A phase is not complete until its acceptance criteria pass and the design is understood.
+7. **Compare and record:** document what Nexora implements, what it deliberately omits relative to Agave, and what would be needed to move closer to the reference.
+8. Preserve deterministic behavior wherever consensus-critical behavior is involved.
+9. Do not optimize throughput before correctness, reproducibility, and failure handling are established.
+10. Do not assume historical Solana mechanisms or old Agave module layouts describe the current protocol. Re-check the current implementation when reaching each subsystem.
+11. Nexora is independently designed: do not claim Solana compatibility, production readiness, or security guarantees without implementation and evidence.
 
 ## Phase 0 — Project foundation
 
 **Solana reference:** understand the broad responsibilities of a validator and the major parts of the Solana architecture.
 
 - [x] Establish Nexora as a Rust public-blockchain research project.
-- [x] Set Solana as the long-term architectural reference.
+- [x] Set Solana as the protocol context and Agave as the primary long-term implementation/architecture reference.
 - [x] Document the staged simplification rule.
 - [ ] Confirm stable Rust toolchain, formatting, tests, Clippy, and CI.
 - [ ] Create a short glossary of Solana concepts as they become relevant.
@@ -185,7 +190,7 @@ Milestones are accepted through tests and reproducible demonstrations, not calen
 
 The current starting point is the user's Rust networking level represented by the Rust-Network examples: basic TCP client/server, multithreaded connections, introductory Tokio TCP, Axum, and WebSocket. These examples show exposure to the topics, not automatic mastery of framing, task coordination, peer discovery, or distributed failure handling.
 
-The first Nexora task remains deliberately smaller than Solana:
+The first Nexora task remains deliberately smaller than Agave:
 
 1. Understand the relationship between BlockHeader, Block, Transaction, and Blockchain.
 2. Define the minimal Rust types and deterministic block-header encoding.
