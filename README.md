@@ -1,94 +1,131 @@
 # Nexora
 
-**An open-source public blockchain project built with Rust.**
+**An open-source Solana-inspired public blockchain implementation in Rust.**
 
-Nexora is a long-term research and engineering project to build a public blockchain from a small, understandable foundation. Development will proceed in verifiable stages: first a local blockchain, then signed transactions, multiple nodes, peer-to-peer networking, synchronization, and consensus.
+Nexora's long-term technical target is to understand and progressively build a public blockchain using the major architectural ideas found in Solana: an account-based state model, signed transactions and instructions, a deterministic runtime, validator nodes, leader-based block production, transaction forwarding, block propagation, peer networking, and a consensus protocol.
+
+Nexora will not attempt to reproduce Solana's full architecture at the beginning. Each development stage will implement a deliberately simplified version of the relevant Solana subsystem, at a complexity level that can be understood, tested, and operated at that stage. Complexity will increase only after the previous stage has passed its acceptance criteria.
 
 The project has three goals:
 
-- **Technical research:** learn networking, distributed systems, cryptography, storage, and consensus by building a working system.
+- **Technical research:** learn Rust, networking, distributed systems, cryptography, storage, execution, and consensus by building a working system.
 - **Open-source collaboration:** maintain clear modules, tests, documentation, and contribution paths so other developers can participate.
 - **Future product opportunities:** create a reliable technical foundation that may support applications or infrastructure products later. Commercial success is not assumed.
 
-> **Status:** early planning and repository setup. Nexora is not a production blockchain, has no public testnet, and must not be used to secure real assets.
+> **Status:** early implementation scaffold. Nexora is not a Solana fork, does not implement Solana compatibility, is not a production blockchain, and has no public testnet. Do not use it to secure real assets.
+
+## Solana as the long-term reference
+
+Solana is the architectural reference, not a requirement to copy every implementation detail or historical design. We will study the relevant Solana concepts when their corresponding Nexora milestone begins.
+
+| Solana concept | Nexora's staged learning implementation |
+|---|---|
+| Slots, entries, blocks, and block hashes | Begin with a simple local block sequence; evolve toward slot-oriented block production |
+| Accounts and account state | Start with a small deterministic account/state store |
+| Transactions, messages, and instructions | Start with a minimal signed transaction; add instruction structure and account references incrementally |
+| Transaction processing pipeline | Build a simple sequential validation, execution, and commit/rollback pipeline before optimization |
+| Programs and runtime (SVM) | Begin with a small native system-program interface; study a VM only after the execution model is stable |
+| Validators and leader scheduling | Start with a controlled local validator set and a simple deterministic leader selection experiment |
+| Gossip, transaction forwarding, and block propagation | Begin with local TCP experiments, then introduce P2P discovery, forwarding, and propagation |
+| Consensus and finality | Implement and test a clearly scoped consensus prototype; select a design only after studying the then-current Solana protocol |
+| AccountsDB, ledger storage, and RPC | Start with in-memory state and ledger; add durable storage and APIs after correctness is established |
+
+This table describes an educational evolution path, not feature equivalence. Nexora will define its own protocol, data formats, parameters, and security assumptions. It will not claim Solana compatibility unless a specific compatibility target is explicitly designed and tested.
 
 ## Development principles
 
-1. Build one working slice at a time; every milestone must have runnable results and acceptance tests.
-2. Start with a single-process chain before introducing networking or distributed coordination.
-3. Prefer correctness, deterministic behavior, and clear protocol rules over premature performance optimization.
-4. Use established cryptographic primitives; do not invent cryptographic algorithms.
-5. Keep blockchain logic independent from the networking implementation.
-6. Treat AI-assisted coding as implementation support, not a substitute for design review, testing, or understanding.
-7. Do not make tokenomics, token issuance, or fundraising a prerequisite for engineering progress.
+1. **Solana is the long-term reference; current learning capacity sets the immediate scope.** Every phase is a smaller, testable model of a larger subsystem.
+2. Deliver one runnable slice at a time, with explicit acceptance tests and a demonstration.
+3. Introduce concepts only when needed. Do not build the complete Solana architecture in advance or create empty crates for hypothetical features.
+4. Prefer correctness, deterministic behavior, and explicit protocol rules over premature performance optimization.
+5. Use established cryptographic primitives and maintained libraries; do not invent cryptography.
+6. Keep execution, ledger validation, consensus, storage, and networking behind clear boundaries.
+7. Treat AI-assisted coding as implementation support, not a substitute for understanding, design review, or testing.
+8. Do not make token issuance, tokenomics, or fundraising a prerequisite for engineering progress.
+9. Distinguish historical Solana designs from the protocol actually in use when a topic is studied. Do not assume a historical component such as Proof of History or Tower BFT must be copied unchanged.
 
 ## Initial technical direction
 
 | Area | Initial direction |
 |---|---|
 | Language | Rust |
-| Build | Cargo workspace as the project grows |
-| Async runtime | Tokio, when asynchronous networking is introduced |
-| P2P networking | rust-libp2p, introduced in a later milestone |
-| Serialization | Explicit, versioned, deterministic protocol encoding |
-| Hashing | A clearly specified cryptographic hash function |
-| Transaction signatures | Ed25519, introduced with real transactions |
-| Testing | Unit, integration, property-based, and multi-node tests |
-| Storage | In-memory first; durable storage after core behavior is validated |
+| Build | Start as a compact Cargo package; use a workspace when module boundaries justify it |
+| Async runtime | Tokio when asynchronous networking is introduced |
+| P2P networking | Study Solana's networking model; evaluate rust-libp2p as a learning implementation, not as a claim of Solana wire compatibility |
+| Encoding | Explicit, versioned, deterministic encoding for consensus-critical data |
+| Hashing | A documented cryptographic hash function |
+| Signatures | Ed25519 using a maintained Rust library when signed transactions are introduced |
+| State | Begin with a small in-memory account/state model |
+| Execution | Sequential deterministic execution first; parallel execution only after correctness and conflict rules are clear |
+| Testing | Unit, integration, property-based, adversarial, and multi-node tests |
 
 These are planned choices, not claims that the components are already implemented. Protocol choices will be documented before they become compatibility commitments.
 
-## Planned architecture
+## Conceptual target architecture
 
-~~~text
-Applications / CLI
-       |
-       v
-RPC / API
-       |
-       v
-Execution and state transition
-       |
-       v
-Blockchain data model ---- Storage
-       |
-       v
-Consensus
-       |
-       v
-P2P network (rust-libp2p)
+~~~
+Clients / Wallets / Applications
+              |
+              v
+        RPC / Transaction API
+              |
+              v
+ Transaction ingress and validation
+              |
+              v
+       Transaction pipeline
+  (sanitize / verify / load / execute)
+              |
+              v
+       Runtime and Accounts
+              |
+              v
+       Slot / Block production
+              |
+       +------+------+
+       |             |
+       v             v
+  Consensus      Block propagation
+       |             |
+       +------+------+
+              |
+              v
+       Validator P2P network
+              |
+              v
+     Ledger and state storage
 ~~~
 
-The implementation will not create every module on day one. Modules will be extracted when there is a real boundary and working functionality to put inside them.
+This is a conceptual map for the long-term target, not the order in which all components will be implemented. Actual module boundaries and data flow will be refined as each milestone becomes concrete.
 
 ## Repository layout
 
-~~~text
+~~~
 nexora/
+├── src/                         # Compact initial implementation
 ├── apps/
-│   └── node/                 # Node executable (introduced as needed)
+│   └── validator/               # Introduced when a separate node is needed
 ├── crates/
-│   ├── primitives/           # Shared protocol types
-│   ├── crypto/               # Hashing and signatures
-│   ├── blockchain/           # Blocks and chain validation
-│   ├── transaction/          # Transaction format and validation
-│   ├── execution/             # State transition logic
-│   ├── consensus/             # Block agreement
-│   ├── network/               # P2P networking
-│   ├── storage/               # Durable chain/state storage
-│   └── rpc/                   # Node API
+│   ├── primitives/              # Shared protocol types
+│   ├── transaction/             # Messages, instructions, signatures
+│   ├── account/                 # Account model and state
+│   ├── runtime/                 # Deterministic transaction execution
+│   ├── ledger/                  # Slots, entries, blocks, validation
+│   ├── consensus/               # Validator agreement and finality
+│   ├── network/                  # Peer communication and propagation
+│   ├── storage/                  # Ledger and account persistence
+│   └── rpc/                      # Node API
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── ROADMAP.md
 │   ├── PROTOCOL.md
 │   └── decisions/
 ├── tests/
-├── scripts/
 ├── Cargo.toml
 └── README.md
 ~~~
 
-This is the intended direction, not a requirement to create empty crates immediately. The first implementation can remain a compact Rust package.
+This is an intended direction, not a mandate to create empty crates immediately. The first implementation can remain a compact Rust package.
 
 ## Getting started
 
@@ -101,11 +138,11 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 ~~~
 
-The current executable is only a project scaffold. The first engineering milestone is specified in [docs/ROADMAP.md](docs/ROADMAP.md).
+The current executable is only a project scaffold. The first implementation milestone is specified in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development plan
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for milestones, scope boundaries, and acceptance criteria. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PROTOCOL.md](docs/PROTOCOL.md) for the evolving design.
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the staged Solana-inspired development path and acceptance criteria. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PROTOCOL.md](docs/PROTOCOL.md) for architecture and protocol design constraints.
 
 ## Contributing
 
