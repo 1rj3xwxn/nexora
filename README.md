@@ -144,7 +144,7 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 ~~~
 
-The current executable is only a project scaffold. The first implementation milestone is specified in [docs/ROADMAP.md](docs/ROADMAP.md).
+The current executable demonstrates Phase 1: creating a local in-memory ledger, appending blocks, printing their hashes, and validating the chain. Run `cargo test` to execute the unit tests. The implementation and its acceptance status are tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development plan
 
