@@ -1,23 +1,23 @@
-//! Hash primitives used by the local ledger.
+//! 本地账本使用的哈希基础类型。
 //!
-//! Phase 1 deliberately uses a small fixed-size SHA-256 digest. The byte
-//! representation and domain separators are explicit so hashes are stable
-//! across machines and are not tied to JSON or Rust's in-memory layout.
+//! 第一阶段使用固定长度的 SHA-256 摘要。字节表示和域分隔符均显式定义，
+//! 确保不同机器计算出的哈希一致，且不依赖 JSON 或 Rust 内存布局。
+
 
 use sha2::{Digest, Sha256};
 
-/// A 256-bit cryptographic digest.
+/// 256 位密码学摘要。
 #[derive(Clone, Copy, Eq, Hash, PartialEq)]
 pub struct Hash([u8; 32]);
 
 impl Hash {
-    /// The all-zero value is used only as the predecessor of the genesis block.
+    /// 全零哈希仅用作创世区块的前序区块哈希。
     pub const ZERO: Self = Self([0; 32]);
 
-    /// Hashes an exact byte sequence with SHA-256.
+    /// 使用 SHA-256 对给定的精确字节序列计算哈希。
     ///
-    /// Callers should add a domain separator when the same byte sequence could
-    /// represent different kinds of protocol data.
+    /// 当相同字节序列可能代表不同类型的协议数据时，调用方应添加域分隔符，
+    /// 以区分不同用途。
     pub fn digest(bytes: &[u8]) -> Self {
         let digest = Sha256::digest(bytes);
         let mut bytes = [0_u8; 32];
@@ -25,17 +25,17 @@ impl Hash {
         Self(bytes)
     }
 
-    /// Returns the raw 32-byte digest.
+    /// 返回原始的 32 字节摘要。
     pub const fn as_bytes(&self) -> &[u8; 32] {
         &self.0
     }
 
-    /// Formats the digest as 64 lowercase hexadecimal characters.
+    /// 将摘要格式化为 64 个小写十六进制字符。
     pub fn to_hex(self) -> String {
         let mut output = String::with_capacity(64);
         for byte in self.0 {
             use std::fmt::Write;
-            // Writing into a String cannot fail.
+            // 写入 String 不会失败。
             write!(&mut output, "{byte:02x}").expect("writing to String cannot fail");
         }
         output
@@ -60,7 +60,7 @@ mod tests {
 
     #[test]
     fn sha256_digest_is_stable() {
-        // Standard SHA-256 test vector for the empty byte string.
+        // 空字节串对应的标准 SHA-256 测试向量。
         assert_eq!(
             Hash::digest(b"").to_hex(),
             "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
