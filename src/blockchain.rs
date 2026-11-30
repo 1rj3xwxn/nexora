@@ -1,4 +1,4 @@
-//! In-memory blockchain and structural chain validation.
+//! 内存区块链及其结构验证逻辑。
 
 use crate::{
     block::{Block, BlockValidationError},
@@ -6,36 +6,36 @@ use crate::{
     transaction::Transaction,
 };
 
-/// A simple ordered chain of blocks held in memory.
+/// 按顺序保存在内存中的简易区块链。
 ///
-/// This type checks ledger structure only. It does not implement consensus,
-/// transaction signatures, account execution, or network synchronization.
+/// 此类型只检查账本结构，不负责实现共识、交易签名、
+/// 账户执行或网络同步。
 #[derive(Clone, Debug)]
 pub struct Blockchain {
     blocks: Vec<Block>,
 }
 
 impl Blockchain {
-    /// Creates a new chain containing an empty genesis block at height zero.
+    /// 创建一条新链，并在高度零处放入一个空的创世区块。
     pub fn new() -> Self {
         Self {
             blocks: vec![Block::new(0, Hash::ZERO, Vec::new())],
         }
     }
 
-    /// Returns all blocks in ledger order.
+    /// 按账本顺序返回所有区块。
     pub fn blocks(&self) -> &[Block] {
         &self.blocks
     }
 
-    /// Returns the latest block. A valid Blockchain always contains genesis.
+    /// 返回当前链的最新区块。有效的 Blockchain 始终包含创世区块。
     pub fn tip(&self) -> &Block {
         self.blocks
             .last()
             .expect("Blockchain always contains a genesis block")
     }
 
-    /// Appends a new block containing the supplied opaque transactions.
+    /// 使用给定的原始交易列表创建并追加一个新区块。
     pub fn append(
         &mut self,
         transactions: Vec<Transaction>,
@@ -50,10 +50,10 @@ impl Blockchain {
         self.append_block(block)
     }
 
-    /// Validates and appends an already constructed block.
+    /// 验证一个已经构造好的区块，并在验证通过后将其追加到链上。
     ///
-    /// This is the entry point that a future networking layer can use after
-    /// receiving an untrusted candidate block from another node.
+    /// 未来网络模块从其他节点收到未经信任的候选区块后，
+    /// 可以通过这个入口进行结构验证和追加。
     pub fn append_block(&mut self, block: Block) -> Result<(), LedgerError> {
         block.validate()?;
 
@@ -80,7 +80,7 @@ impl Blockchain {
         Ok(())
     }
 
-    /// Checks genesis, every block's internal hashes, and every chain link.
+    /// 检查创世区块、每个区块的内部哈希，以及相邻区块之间的链接关系。
     pub fn validate(&self) -> Result<(), LedgerError> {
         let Some(genesis) = self.blocks.first() else {
             return Err(LedgerError::EmptyChain);
@@ -124,7 +124,7 @@ impl Default for Blockchain {
     }
 }
 
-/// Errors returned when a candidate block or a complete chain is invalid.
+/// 追加候选区块或验证整条链时可能出现的错误。
 #[derive(Debug, Eq, PartialEq)]
 pub enum LedgerError {
     EmptyChain,
