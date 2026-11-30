@@ -7,3 +7,5 @@ license = "Apache-2.0"
 readme = "README.md"
 
 [dependencies]
+# SHA-256 is used for deterministic transaction commitments and block hashes.
+sha2 = "0.10"
