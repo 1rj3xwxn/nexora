@@ -1,7 +1,7 @@
-//! Nexora's initial local-ledger implementation.
+//! Nexora 第一阶段的本地账本实现。
 //!
-//! Phase 1 intentionally contains no account model, signatures, execution
-//! runtime, networking, validator set, or consensus protocol.
+//! 第一阶段暂不包含账户模型、数字签名、交易执行运行时、网络、
+//! 验证者集合或共识协议。
 
 pub mod block;
 pub mod blockchain;
