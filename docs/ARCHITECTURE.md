@@ -90,14 +90,15 @@ The first implementation is a local ledger only:
 src/
 ├── main.rs
 ├── lib.rs
+├── hash.rs
+├── transaction.rs
 ├── block.rs
-├── blockchain.rs
-└── hash.rs
+└── blockchain.rs
 ~~~
 
 Expected concepts:
-- BlockHeader: minimal height/slot-like index, timestamp if needed, and previous block hash.
-- Block: header, simple transaction payload list, and computed hash.
+- BlockHeader: monotonic height, previous block hash, and transaction-list commitment. Phase 1 omits timestamps to keep the first format deterministic and minimal.
+- Block: header, opaque transaction payload list, and computed hash. The header hash commits to the transaction list through its hash.
 - Transaction: opaque data only at this stage; not yet a signed Solana-style message.
 - Blockchain: in-memory ordered blocks and validation methods.
 
