@@ -1,18 +1,18 @@
-//! Block and block-header definitions for the local ledger.
+//! 本地账本中的区块和区块头定义。
 
 use crate::hash::Hash;
 use crate::transaction::Transaction;
 
-/// Domain separator for the canonical transaction-list hash.
+/// 计算交易列表哈希时使用的域分隔符。
 const TRANSACTIONS_DOMAIN: &[u8] = b"NEXORA_TRANSACTIONS_V1";
 
-/// Domain separator for the canonical block-header hash.
+/// 计算区块头哈希时使用的域分隔符。
 const HEADER_DOMAIN: &[u8] = b"NEXORA_BLOCK_HEADER_V1";
 
-/// Header fields that identify a block and commit to its transactions.
+/// 用于标识区块并承诺区块内交易内容的头部字段。
 ///
-/// All integers are encoded as unsigned 64-bit big-endian values. This avoids
-/// platform-dependent encodings and makes the header hash reproducible.
+/// 所有整数均编码为无符号 64 位大端序，避免平台差异，
+/// 使区块头哈希可以被不同机器稳定复现。
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct BlockHeader {
     height: u64,
@@ -33,10 +33,10 @@ impl BlockHeader {
         self.transactions_hash
     }
 
-    /// Encodes the header in a fixed, documented field order.
+    /// 按照固定且明确的字段顺序编码区块头。
     ///
-    /// Layout: domain separator || height (8-byte BE) || previous hash
-    /// (32 bytes) || transactions hash (32 bytes).
+    /// 编码布局：域分隔符 || 区块高度（8 字节大端序）|| 前一区块哈希
+    /// （32 字节）|| 交易列表哈希（32 字节）。
     pub fn canonical_bytes(&self) -> Vec<u8> {
         let mut bytes = Vec::with_capacity(HEADER_DOMAIN.len() + 8 + 32 + 32);
         bytes.extend_from_slice(HEADER_DOMAIN);
@@ -46,16 +46,16 @@ impl BlockHeader {
         bytes
     }
 
-    /// The block identifier is the SHA-256 hash of the canonical header.
+    /// 对区块头的规范编码计算 SHA-256，得到区块标识。
     pub fn hash(&self) -> Hash {
         Hash::digest(&self.canonical_bytes())
     }
 }
 
-/// A block contains a header, opaque transactions, and its claimed hash.
+/// 一个区块包含区块头、未经解析的交易列表，以及该区块声称的哈希值。
 ///
-/// The hash is stored so that received or persisted blocks can later be
-/// checked. Validation always recomputes it instead of trusting this field.
+/// 保存哈希值是为了让接收方或存储读取方能够检查区块内容。
+/// 验证时必须重新计算哈希，不能直接信任区块中保存的值。
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Block {
     header: BlockHeader,
@@ -64,7 +64,7 @@ pub struct Block {
 }
 
 impl Block {
-    /// Builds a block and calculates both transaction commitment and block hash.
+    /// 创建区块，并计算交易内容承诺和区块哈希。
     pub fn new(height: u64, previous_hash: Hash, transactions: Vec<Transaction>) -> Self {
         let transactions_hash = hash_transactions(&transactions);
         let header = BlockHeader {
@@ -93,7 +93,7 @@ impl Block {
         self.hash
     }
 
-    /// Recomputes every commitment inside this block.
+    /// 重新计算并检查区块内部的所有哈希承诺。
     pub fn validate(&self) -> Result<(), BlockValidationError> {
         let actual_transactions_hash = hash_transactions(&self.transactions);
         if actual_transactions_hash != self.header.transactions_hash {
@@ -108,10 +108,10 @@ impl Block {
     }
 }
 
-/// Hashes the complete transaction list using explicit length prefixes.
+/// 使用显式长度前缀，对完整交易列表计算哈希。
 ///
-/// Including the transaction count and each payload length prevents ambiguous
-/// concatenations (for example, [ab, c] versus [a, bc]).
+/// 同时写入交易数量和每笔交易的字节长度，避免不同交易组合
+/// 在简单拼接后产生相同字节序列，例如 [ab, c] 与 [a, bc]。
 fn hash_transactions(transactions: &[Transaction]) -> Hash {
     let mut bytes = Vec::new();
     bytes.extend_from_slice(TRANSACTIONS_DOMAIN);
@@ -126,7 +126,7 @@ fn hash_transactions(transactions: &[Transaction]) -> Hash {
     Hash::digest(&bytes)
 }
 
-/// Reasons why a block's internal commitments do not match its contents.
+/// 区块内部的哈希承诺与实际内容不一致时返回的错误原因。
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum BlockValidationError {
     TransactionsHashMismatch,
