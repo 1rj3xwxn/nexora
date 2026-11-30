@@ -1,12 +1,12 @@
-//! Small executable demonstration of the Phase 1 local ledger.
+//! 第一阶段本地账本的可执行演示程序。
 
 use nexora::{Blockchain, Transaction};
 
 fn main() {
-    // Start with the deterministic genesis block (height zero).
+    // 创建区块高度为零的确定性创世区块。
     let mut chain = Blockchain::new();
 
-    // Transactions are still opaque bytes in Phase 1; they are not signed or run.
+    // 第一阶段的交易仍然只是原始字节数据，尚未签名，也不会被执行。
     chain
         .append(vec![Transaction::new(b"first example transaction".to_vec())])
         .expect("a valid transaction block should append");
