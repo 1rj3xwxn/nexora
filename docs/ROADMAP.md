@@ -42,16 +42,16 @@ Milestones are accepted through tests and reproducible demonstrations, not calen
 
 **Nexora simplification:** one process, one in-memory chain, no accounts, signatures, network, validator set, or consensus yet.
 
-- [ ] Define minimal BlockHeader, Block, Transaction (initially opaque payload), and Blockchain types.
-- [ ] Use a simple monotonically increasing height/slot-like index.
-- [ ] Define deterministic header encoding; do not hash arbitrary JSON serialization.
-- [ ] Calculate and verify block hashes using a documented cryptographic hash.
-- [ ] Create a genesis block and append subsequent blocks.
-- [ ] Validate height sequence, previous hash, and recomputed block hash.
-- [ ] Reject modified data, broken links, invalid heights, and invalid hashes.
-- [ ] Provide a minimal way to create, list, inspect, and verify a local chain (CLI may follow core tests).
+- [x] Define minimal BlockHeader, Block, Transaction (initially opaque payload), and Blockchain types.
+- [x] Use a simple monotonically increasing height/slot-like index.
+- [x] Define deterministic header encoding; do not hash arbitrary JSON serialization.
+- [x] Calculate and verify block hashes using SHA-256 and documented domain-separated encodings.
+- [x] Create a genesis block and append subsequent blocks.
+- [x] Validate height sequence, previous hash, transaction commitment, and recomputed block hash.
+- [x] Reject modified transaction data, broken links, invalid heights, and invalid block hashes.
+- [x] Provide a minimal executable demonstration that creates, lists, inspects, and verifies a local chain.
 
-**Acceptance:** a developer can create a local ledger, append several blocks, inspect them, and detect tampering or broken links.
+**Implementation status:** the Phase 1 types, in-memory chain, executable demonstration, and unit tests are now in the repository. The acceptance criteria are pending execution of `cargo test`, `cargo fmt --check`, and `cargo clippy --all-targets -- -D warnings` in a Rust environment. Do not mark Phase 1 accepted until those checks pass.
 
 **Not included:** Solana's full slot/entry model, account model, signed transactions, runtime, networking, consensus, token economics, or smart contracts.
 
@@ -190,7 +190,7 @@ Milestones are accepted through tests and reproducible demonstrations, not calen
 
 The current starting point is the user's Rust networking level represented by the Rust-Network examples: basic TCP client/server, multithreaded connections, introductory Tokio TCP, Axum, and WebSocket. These examples show exposure to the topics, not automatic mastery of framing, task coordination, peer discovery, or distributed failure handling.
 
-The first Nexora task remains deliberately smaller than Agave:
+The initial Phase 1 implementation is now present. Before moving on, run the checks listed above and review the code together. The original Phase 1 design tasks were:
 
 1. Understand the relationship between BlockHeader, Block, Transaction, and Blockchain.
 2. Define the minimal Rust types and deterministic block-header encoding.
