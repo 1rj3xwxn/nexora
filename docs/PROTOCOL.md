@@ -34,9 +34,14 @@ Do not define all future wire formats prematurely. Each format must be specified
 
 ## Block and ledger hashes
 
-The first local-ledger phase will hash a documented canonical encoding of the block header. The exact fields and hash algorithm must be selected before implementation.
+Phase 1 uses SHA-256 and two explicit domain-separated encodings:
 
-A block's claimed hash is metadata to compare with a recomputed value, not an input to its own hash calculation. Later ledger structures may evolve toward slot/entry concepts, but any change to hash input must be versioned and tested.
+- The transaction-list commitment is SHA-256 of the transaction domain separator, the transaction count as an unsigned 64-bit big-endian integer, and each payload preceded by its unsigned 64-bit big-endian length.
+- The block-header hash is SHA-256 of the header domain separator, height as an unsigned 64-bit big-endian integer, the 32-byte previous-block hash, and the 32-byte transaction-list commitment.
+
+The domain separators are the UTF-8 byte strings `NEXORA_TRANSACTIONS_V1` and `NEXORA_BLOCK_HEADER_V1`. This is a deliberately small Phase 1 encoding, not a finalized network or persistent-storage format.
+
+A block's claimed hash is metadata to compare with a recomputed value, not an input to its own hash calculation. Every transaction payload is committed through the transaction-list hash, which is itself included in the header hash. Later ledger structures may evolve toward slot/entry concepts, but any change to hash input must be versioned and tested.
 
 ## Transactions and signatures
 
