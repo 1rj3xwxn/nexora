@@ -171,7 +171,7 @@ mod tests {
             Hash::ZERO,
             vec![Transaction::new(b"original".to_vec())],
         );
-        block.transactions[0].payload = b"modified".to_vec();
+        block.transactions[0].set_payload_for_test(b"modified".to_vec());
 
         assert_eq!(
             block.validate(),
