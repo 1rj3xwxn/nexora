@@ -21,4 +21,10 @@ impl Transaction {
     pub fn payload(&self) -> &[u8] {
         &self.payload
     }
+
+    /// 仅供单元测试使用：模拟交易内容在创建区块后被篡改。
+    #[cfg(test)]
+    pub(crate) fn set_payload_for_test(&mut self, payload: Vec<u8>) {
+        self.payload = payload;
+    }
 }
